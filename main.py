@@ -16,9 +16,9 @@ def moves(b,side):
   dirs=D if p.isupper() else (D[2:] if side=='b' else D[:2])
   for dr,df in dirs:
    j=I.get((C[i][0]+dr,C[i][1]+df),-1);z=I.get((C[i][0]+2*dr,C[i][1]+2*df),-1)
-   if j&lt;0:continue
+   if j not in range(32):continue
    if b[j]=='.':steps.append((i,j))
-   elif z&gt;=0 and b[j].lower()!=side and b[z]=='.':
+   elif z in range(32) and b[j].lower()!=side and b[z]=='.':
     nb=list(b);nb[i]=nb[j]='.';nb[z]=p
     crown=(side=='b' and C[z][0]==7) or (side=='w' and C[z][0]==0)
     if crown:nb[z]=p.upper()
@@ -30,7 +30,7 @@ def moves(b,side):
    if not crowned:
     for dr,df in dirs:
      j=I.get((C[at][0]+dr,C[at][1]+df),-1);z=I.get((C[at][0]+2*dr,C[at][1]+2*df),-1)
-     if j&gt;=0 and z&gt;=0 and board[j]!='.' and board[j].lower()!=side and board[z]=='.':
+     if j in range(32) and z in range(32) and board[j]!='.' and board[j].lower()!=side and board[z]=='.':
       found=True;nb=list(board);nb[at]=nb[j]='.';nb[z]=p
       crown=(side=='b' and C[z][0]==7) or (side=='w' and C[z][0]==0)
       if crown:nb[z]=p.upper()
@@ -60,9 +60,9 @@ def search(b,side,depth,a,beta):
    if (side=='b' and C[path[1]][0]==7) or (side=='w' and C[path[1]][0]==0):x[path[1]]=p.upper()
    nb=''.join(x)
   v=-search(nb,'w' if side=='b' else 'b',depth-1,-beta,-a)
-  if v&gt;best:best=v
-  if v&gt;a:a=v
-  if a&gt;=beta:break
+  if max(v,best)==v:best=v
+  if max(v,a)==v:a=v
+  if min(a,beta)==a:break
  return best
 
 def choose(b,side,legal):
@@ -75,7 +75,7 @@ def choose(b,side,legal):
    if (side=='b' and C[path[1]][0]==7) or (side=='w' and C[path[1]][0]==0):x[path[1]]=p.upper()
    nb=''.join(x)
   v=-search(nb,'w' if side=='b' else 'b',4,-30000,30000)
-  if v&gt;score:score=v;best=s
+  if max(v,score)==v:score=v;best=s
  return best or (legal[0] if legal else None)
 
 def main():
@@ -85,7 +85,7 @@ def main():
   n=g.get('game',g.get('game_number'))
   pos=g.get('position','');parts=pos.split()
   board=parts[0] if parts else ''
-  side=parts[1] if len(parts)&gt;1 else g.get('side','b')
+  side=parts[1] if len(parts) in range(2,100) else g.get('side','b')
   legal=g.get('legal_moves') or []
   if not board or len(board)!=32 or not legal:
    if not legal:post('/resign',{'game':n});continue
